@@ -1,0 +1,13 @@
+import pandas as pd
+import numpy as np
+
+data = pd.read_csv(r"C:\Users\arafa\OneDrive\Documents\ML journey\Pima Indians Diabetes\diabetes.csv")
+
+cols_to_fix = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
+
+
+
+for col in cols_to_fix:
+    data.loc[data[col] == 0, col] = np.nan
+    data[col].fillna(data[col].median(), inplace=True)
+data.to_csv(r"C:\Users\arafa\OneDrive\Documents\ML journey\Pima Indians Diabetes\diabetes_fixed2.csv", index=False)
