@@ -111,11 +111,21 @@ for t in range(thresholds):
     F1_list.append(F1)
 
 for i in range(len(F1_list)):
-    print(f"F1 Score at threshold {i/100:.2f}: {F1_list[i]:.4f}")
+    if F1_list[i] == max(F1_list):
+        best_threshold = i / 100
+        best_F1 = F1_list[i]
+        print(f"Best F1 Score: {best_F1:.4f} at threshold {best_threshold:.2f}")
 
 plt.plot(fpr_list, tpr_list, marker='.')
 plt.xlabel("False Positive Rate")
 plt.ylabel("True Positive Rate")
 plt.title("ROC Curve")
 plt.show()
+
+# Use best threshold
+best_threshold = 0.64
+test_pred_classes = (test_predictions >= best_threshold).astype(int)
+test_accuracy = np.mean(test_pred_classes == y_test)
+print(f"Test Accuracy at threshold {best_threshold}: {test_accuracy * 100:.2f}%")
+
 
