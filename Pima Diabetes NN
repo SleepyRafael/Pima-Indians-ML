@@ -1,0 +1,86 @@
+import pandas as pd
+import numpy as np
+from tensorflow.keras.models import Sequential, load_model
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.callbacks import ModelCheckpoint
+from sklearn.metrics import f1_score, accuracy_score, confusion_matrix
+
+# ----------------------------
+# 1. Load Data
+# ----------------------------
+data = pd.read_csv(
+    'C:\\Users\\arafa\\OneDrive\\Documents\\ML journey\\Pima Indians Diabetes\\diabetes_fixed2.csv'
+)
+
+X = data.iloc[:, 0:8].values
+y = data.iloc[:, 8].values.reshape(-1, 1)
+
+# ----------------------------
+# 2. Define Model
+# ----------------------------
+model = Sequential([
+    Dense(16, input_shape=(8,), activation='relu'),
+    Dense(8, activation='relu'),
+    Dense(1, activation='sigmoid')
+])
+
+model.compile(loss='binary_crossentropy', optimizer='adam', metrics=['accuracy'])
+
+# ----------------------------
+# 3. Model Checkpoint
+# ----------------------------
+checkpoint = ModelCheckpoint(
+    'best_model.keras',
+    monitor='accuracy',
+    save_best_only=True,
+    mode='max',
+    verbose=1
+)
+
+# ----------------------------
+# 4. Train Model
+# ----------------------------
+model.fit(X, y, epochs=150, batch_size=1, verbose=2, callbacks=[checkpoint])
+
+# ----------------------------
+# 5. Load Best Model
+# ----------------------------
+best_model = load_model('best_model.keras')
+
+# ----------------------------
+# 6. Predict Probabilities
+# ----------------------------
+y_prob = best_model.predict(X)
+
+# ----------------------------
+# 7. Find Best F1 Threshold
+# ----------------------------
+thresholds = np.arange(0.0, 1.01, 0.01)
+best_f1 = 0
+best_threshold = 0
+
+for t in thresholds:
+    y_pred = (y_prob >= t).astype(int)
+    current_f1 = f1_score(y, y_pred)
+    if current_f1 > best_f1:
+        best_f1 = current_f1
+        best_threshold = t
+
+print(f'Best F1 Score: {best_f1:.4f} at threshold {best_threshold:.2f}')
+
+# ----------------------------
+# 8. Final Predictions with Best Threshold
+# ----------------------------
+y_final_pred = (y_prob >= best_threshold).astype(int)
+
+# ----------------------------
+# 9. Evaluate
+# ----------------------------
+final_f1 = f1_score(y, y_final_pred)
+final_acc = accuracy_score(y, y_final_pred)
+cm = confusion_matrix(y, y_final_pred)
+
+print(f'Accuracy at best F1 threshold: {final_acc:.4f}')
+print(f'F1 Score at best threshold: {final_f1:.4f}')
+print('Confusion Matrix:')
+print(cm)

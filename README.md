@@ -1,5 +1,8 @@
 # Pima Indians Diabetes Prediction
-
+Training Accuracy: 76.87%
+Test Accuracy: 75.32%
+Best F1 Score: 0.6809 at threshold 0.64
+Test Accuracy at threshold 0.64: 80.52%
 ## Description
 This project implements a **logistic regression model from scratch** to predict diabetes using the Pima Indians Diabetes dataset. The model is trained using **gradient descent** (no scikit-learn classifier used) to demonstrate the underlying mechanics of logistic regression.
 
